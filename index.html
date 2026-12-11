@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حفلة توتي 🎉</title>
+<title>حفلة توتي</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
 
@@ -139,20 +139,6 @@ body {
 
 /* القطط */
 
-.ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  animation: orbit var(--speed) linear infinite;
-}
-
-@keyframes orbit {
-  to { transform: rotate(360deg); }
-}
-/* حركة القطط العشوائية */
-
 .cat {
   position: absolute;
   width: var(--size);
@@ -161,6 +147,7 @@ body {
   left: 0;
   top: 0;
   pointer-events: none;
+  will-change: transform;
 
   animation: catMove var(--duration) ease-in-out infinite alternate;
   animation-delay: var(--delay);
@@ -188,11 +175,6 @@ body {
   }
 }
 
-@keyframes catDance {
-  from { scale: .85; }
-  to { scale: 1.15; }
-}
-
 /* الزينة */
 
 .confetti {
@@ -204,6 +186,7 @@ body {
   background: var(--color);
   animation: fall var(--speed) linear infinite;
   animation-delay: var(--delay);
+  will-change: transform;
 }
 
 @keyframes fall {
@@ -222,10 +205,13 @@ body {
   background: var(--color);
   animation: rise var(--speed) linear infinite;
   animation-delay: var(--delay);
+  will-change: transform;
 }
 
 @keyframes rise {
-  to { transform: translateY(-120vh) translateX(30px); }
+  to {
+    transform: translateY(-120vh) translateX(30px);
+  }
 }
 
 /* زينة الأعلام */
@@ -242,7 +228,9 @@ body {
 }
 
 @keyframes sway {
-  to { transform: rotate(3deg); }
+  to {
+    transform: rotate(3deg);
+  }
 }
 
 @media (max-width: 600px) {
@@ -260,7 +248,7 @@ body {
 <div class="valance"></div>
 
 <button class="start" id="start">
-  افتح الستار 🎭
+  افتح
 </button>
 
 <main class="party" id="party">
@@ -273,23 +261,20 @@ body {
 
 </main>
 
-<!-- فيديو القطة الأصلي المخفي للاستخدام كمصدر -->
-<video id="catSource"
-       src="assets/cat.webm"
-       muted
-       loop
-       playsinline
-       preload="auto"
-       style="display:none">
-</video>
-
 <!-- الأغنية -->
-<audio id="music" src="assets/song.mp3" loop preload="auto"></audio>
+
+<audio
+  id="music"
+  src="assets/song.mp3"
+  loop
+  preload="auto"
+  playsinline>
+</audio>
 
 <script>
+
 const start = document.getElementById('start');
 const party = document.getElementById('party');
-const catSource = document.getElementById('catSource');
 const music = document.getElementById('music');
 
 const colors = [
@@ -301,17 +286,31 @@ const colors = [
   '#ff9f1c'
 ];
 
-function random(min,max) {
-  return Math.random() * (max-min) + min;
+function random(min, max) {
+  return Math.random() * (max - min) + min;
 }
 
-/* إنشاء حلقات القطط */
+/* إعدادات الأغنية */
+
+music.loop = true;
+music.volume = 1;
+music.preload = 'auto';
+
+music.addEventListener('error', () => {
+  console.log('خطأ في تحميل الأغنية:', music.error);
+});
+
+music.addEventListener('waiting', () => {
+  console.log('الأغنية تنتظر تحميل البيانات');
+});
+
+/* إنشاء القطط */
 
 function createCats() {
 
-  const totalCats = 28;
+  const totalCats = 6;
 
-  for(let i = 0; i < totalCats; i++) {
+  for (let i = 0; i < totalCats; i++) {
 
     const cat = document.createElement('video');
 
@@ -323,15 +322,14 @@ function createCats() {
     cat.muted = true;
     cat.loop = true;
     cat.playsInline = true;
+    cat.preload = 'metadata';
 
-    // حجم أكبر 4 مرات
     cat.style.setProperty(
       '--size',
       random(32, 48) + 'vmin'
     );
 
-    // نقاط حركة عشوائية داخل الشاشة
-    for(let j = 1; j <= 5; j++) {
+    for (let j = 1; j <= 5; j++) {
 
       cat.style.setProperty(
         '--x' + j,
@@ -357,27 +355,31 @@ function createCats() {
 
     party.appendChild(cat);
 
-    cat.play().catch(()=>{});
+    cat.play().catch(error => {
+      console.log('تعذر تشغيل فيديو القطة:', error);
+    });
+
   }
 }
 
-/* قصاقيص الحفلة */
+/* القصاقيص */
 
 function createConfetti() {
 
-  for(let i=0;i<65;i++) {
+  for (let i = 0; i < 40; i++) {
 
     const piece = document.createElement('div');
 
     piece.className = 'confetti';
 
-    piece.style.setProperty('--x',random(0,100)+'vw');
-    piece.style.setProperty('--color',colors[i%colors.length]);
-    piece.style.setProperty('--speed',random(4,9)+'s');
-    piece.style.setProperty('--delay',-random(0,9)+'s');
-    piece.style.setProperty('--move',random(-100,100)+'px');
+    piece.style.setProperty('--x', random(0, 100) + 'vw');
+    piece.style.setProperty('--color', colors[i % colors.length]);
+    piece.style.setProperty('--speed', random(4, 9) + 's');
+    piece.style.setProperty('--delay', -random(0, 9) + 's');
+    piece.style.setProperty('--move', random(-100, 100) + 'px');
 
     party.appendChild(piece);
+
   }
 }
 
@@ -385,18 +387,19 @@ function createConfetti() {
 
 function createBalloons() {
 
-  for(let i=0;i<12;i++) {
+  for (let i = 0; i < 8; i++) {
 
     const balloon = document.createElement('div');
 
     balloon.className = 'balloon';
 
-    balloon.style.setProperty('--x',random(0,100)+'vw');
-    balloon.style.setProperty('--color',colors[i%colors.length]);
-    balloon.style.setProperty('--speed',random(10,18)+'s');
-    balloon.style.setProperty('--delay',-random(0,15)+'s');
+    balloon.style.setProperty('--x', random(0, 100) + 'vw');
+    balloon.style.setProperty('--color', colors[i % colors.length]);
+    balloon.style.setProperty('--speed', random(10, 18) + 's');
+    balloon.style.setProperty('--delay', -random(0, 15) + 's');
 
     party.appendChild(balloon);
+
   }
 }
 
@@ -406,24 +409,36 @@ let opened = false;
 
 start.addEventListener('click', async () => {
 
-  if(opened) return;
+  if (opened) return;
 
   opened = true;
 
   document.body.classList.add('open');
 
+  /* تشغيل الموسيقى من ضغطة المستخدم */
+
+  music.volume = 1;
+
+  const musicPromise = music.play();
+
+  /* إنشاء الحفلة */
+
   createCats();
   createConfetti();
   createBalloons();
 
-  /* تشغيل الأغنية مباشرة بعد ضغطة المستخدم */
-
-  music.volume = 1;
-
   try {
-    await music.play();
-  } catch(error) {
-    console.log('تعذر تشغيل الصوت:',error);
+
+    await musicPromise;
+
+    console.log('الأغنية تعمل بنجاح');
+
+  } catch (error) {
+
+    console.log('تعذر تشغيل الأغنية:', error);
+
+    opened = false;
+
   }
 
 });
